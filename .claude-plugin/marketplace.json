@@ -1,0 +1,6 @@
+{
+  "name": "new-year-themes",
+  "description": "Animated New Year themes for the Claude desktop app",
+  "owner": { "name": "fluxo159" },
+  "plugins": [{ "name": "new-year-themes", "source": "./mod", "description": "Three animated New Year themes drawn with text characters. Три живые новогодние темы из символов" }]
+}
