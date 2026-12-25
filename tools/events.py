@@ -241,11 +241,11 @@ COMMON = '''.w-only{display:none}.m-waiting .w-only{display:inline}.left{font-si
 
 CSS = {
     'night': '''.stone{fill:#8b8d9c}.cap{fill:#fff}.gilt{fill:#e8c878}.pane{fill:#a8641f;font-size:11px;font-weight:700}.puff{fill:#c9ccd8}.puff-low{fill:#7d808e}
-.ride{animation:ride 40s linear var(--r) var(--n) both}.spin{animation:spin 2.4s linear infinite}
-.boom{animation:boom 9s ease-out infinite}.k1{animation-delay:-1.6s}.k2{animation-delay:-3.1s}.k3{animation-delay:-4.6s}.k4{animation-delay:-6.1s}.k5{animation-delay:-7.6s}
+.ride{animation:ride 40s linear var(--r) var(--n) both}.spin{animation:spin 2.5s linear infinite}
+.boom{animation:boom 9s ease-out infinite}.k1{animation-delay:-1.5s}.k2{animation-delay:-3s}.k3{animation-delay:-4.5s}.k4{animation-delay:-6s}.k5{animation-delay:-7.5s}
 @keyframes ride{from{transform:translateX(-620px)}to{transform:translateX(2320px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes boom{0%{transform:scale(.05);opacity:0}4%{opacity:1}26%{transform:scale(1);opacity:1}52%{transform:scale(1.12) translateY(12px);opacity:0}100%{transform:scale(1.12);opacity:0}}
+@keyframes boom{0%{transform:scale(.05);opacity:0}4%{transform:scale(.2);opacity:1}26%{transform:scale(1);opacity:1}52%{transform:scale(1.12) translateY(12px);opacity:0}100%{transform:scale(1.12);opacity:0}}
 ''',
     'day': '''.wicker{fill:#e0b27a}.gleam{fill:#fff}.t0{fill:#e2453f}.t1{fill:#f0b429}.t2{fill:#2a8f62}.t3{fill:#a24bc0}
 .float0{animation:lift 17s ease-in-out infinite}.float1{animation:lift 23s ease-in-out -9s infinite}.float2{animation:lift 20s ease-in-out -5s infinite}
@@ -257,9 +257,9 @@ CSS = {
 @keyframes rain{to{transform:translateY(1000px)}}
 ''',
     'pink': '''.shine{fill:#e8703a}.lp-hi{fill:#fff6d0}.lp-mid{fill:#ffcf8a}.lp-low{fill:#ff9a78}
-.hang{animation:lift 14s ease-in-out infinite}.l1{animation-delay:-3s}.l2{animation-delay:-6s}.l3{animation-delay:-9s}.l4{animation-delay:-11s}.shine{animation:shine 5s ease-in-out infinite}
-.rise{animation:rise 40s linear var(--r) var(--n) both}''' + ''.join(f'.u{i}{{animation-delay:calc(var(--r) + {i * 2.4:.1f}s)}}' for i in range(1, 8)) + '''
-@keyframes rise{0%{transform:none;opacity:0}5%{opacity:1}35%{transform:translate(26px,-340px)}68%{transform:translate(-22px,-680px)}92%{opacity:1}100%{transform:translate(8px,-1010px);opacity:0}}
+.hang{animation:lift 14s ease-in-out infinite}.l1{animation-delay:-3s}.l2{animation-delay:-6s}.l3{animation-delay:-9s}.l4{animation-delay:-11s}.shine{animation:shine 6s ease-in-out infinite}
+.rise{animation:rise 40s linear var(--r) var(--n) both}''' + ''.join(f'.u{i}{{animation-delay:calc(var(--r) + {i * 2.5:.1f}s)}}' for i in range(1, 8)) + '''
+@keyframes rise{0%{transform:translate(0,0);opacity:0}5%{transform:translate(4px,-49px);opacity:1}35%{transform:translate(26px,-340px);opacity:1}68%{transform:translate(-22px,-680px);opacity:1}92%{transform:translate(0,-927px);opacity:1}100%{transform:translate(8px,-1010px);opacity:0}}
 ''',
 }
 CSS['day'] += ''.join(f'.{k}l{{fill:{a}}}.{k}h{{fill:{b}}}' for k, (a, b) in PAINT.items())

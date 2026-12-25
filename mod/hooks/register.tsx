@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Lang, Stage, ThemeName } from '../types'
-import { begin, paint, settle } from './scene'
+import { follow, paint, rest } from './scene'
 import { THEMES } from './themes'
 import { STYLE } from './themes/theme'
 import { LANGS, NAMES, OFF_TITLE, WORDS } from './words'
@@ -58,8 +58,15 @@ async function speak($: EngineInterface, to: Lang): Promise<void> {
   await $.store.set('lang', to)
 }
 
-async function checkDate($: EngineInterface): Promise<void> {
-  const date = new Date(await $.clock.now()).toDateString()
+/** Раз в минуту: не наступил ли новый день и не пора ли картинке замереть. */
+async function checkTime($: EngineInterface): Promise<void> {
+  const now = await $.clock.now()
+  const date = new Date(now).toDateString()
+  const was = await read($, stage)
+
+  if (rest(was, now) !== was) {
+    await update($, stage, current => rest(current, now))
+  }
 
   if ((await read($, today)) !== date) {
     await update($, today, () => date)
@@ -99,22 +106,17 @@ export const register: Register = on => {
     await $.command.register({ name: COMMAND, description: WORDS[speech].description })
     await putOn($)
     $.clock.after(SETTLE_MS, () => void putOn($))
-    await checkDate($)
+    await update($, stage, was => ({ ...was, quietAt: was.quietAt ?? now }))
+    await checkTime($)
     dateTimer?.cancel()
-    dateTimer = $.clock.every(MINUTE_MS, () => void checkDate($))
+    dateTimer = $.clock.every(MINUTE_MS, () => void checkTime($))
 
     return started
   })
 
   on('session.state', async ($, e, next) => {
     const now = await $.clock.now()
-    await update($, stage, was => {
-      if (was.mood === e.status) {
-        return was
-      }
-
-      return e.status === 'busy' ? begin(was, now) : settle(was, e.status, now)
-    })
+    await update($, stage, was => follow(was, e.status, now))
 
     return next(e)
   })

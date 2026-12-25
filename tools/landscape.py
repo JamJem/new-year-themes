@@ -352,16 +352,16 @@ text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre
 .under{fill:#0d1530;opacity:.55}
 .fall{fill:#fff}.f0{opacity:.55}.f1{opacity:.75}.f2{opacity:.9}
 .bulb{font-weight:700}.b0{fill:#ff7a66}.b1{fill:#ffd166}.b2{fill:#7ed0ff}.b3{fill:#c9f29b}
-.b0,.b1,.b2,.b3{animation:glow 4.8s ease-in-out infinite}.b1{animation-delay:-1.2s}.b2{animation-delay:-2.4s}.b3{animation-delay:-3.6s}
-.s0,.s1,.s2,.s3{animation:glow 7s ease-in-out infinite}.s1{animation-delay:-2s}.s2{animation-delay:-3.7s}.s3{animation-delay:-5.4s}
-.star,.glint{animation:shine 5s ease-in-out infinite}
+.b0,.b1,.b2,.b3{animation:glow 4s ease-in-out infinite}.b1{animation-delay:-1s}.b2{animation-delay:-2s}.b3{animation-delay:-3s}
+.s0,.s1,.s2,.s3{animation:glow 8s ease-in-out infinite}.s1{animation-delay:-2s}.s2{animation-delay:-4s}.s3{animation-delay:-6s}
+.star,.glint{animation:shine 6s ease-in-out infinite}
 .y0,.y1,.y2,.y3{animation:hop 6s ease-in-out infinite}.y1{animation-delay:.25s}.y2{animation-delay:.5s}.y3{animation-delay:.75s}
-.au0{animation:sway 17s ease-in-out infinite}.au1{animation:sway 23s ease-in-out -9s infinite}
+.au0{animation:sway 34s ease-in-out infinite}.au1{animation:sway 46s ease-in-out -9s infinite}
 .boom0{fill:#ffd98a}.boom1{fill:#9fe0ff}.boom2{fill:#ff9d8a}
 .f0{animation:fall 46s linear infinite}.f1{animation:fall 29s linear infinite}.f2{animation:fall 19s linear infinite}
-.d0,.d1,.d2,.d3,.d4{animation:pan 48s ease-in-out infinite}
+.d0,.d1,.d2,.d3,.d4{animation:pan 96s ease-in-out infinite}
 .d0{--far:46px}.d1{--far:36px}.d2{--far:26px}.d3{--far:16px}.d4{--far:8px}
-.c0{animation:drift 70s ease-in-out infinite}.c1{animation:drift 95s ease-in-out -30s infinite}.c2{animation:drift 82s ease-in-out -50s infinite}
+.c0{animation:drift 140s ease-in-out infinite}.c1{animation:drift 190s ease-in-out -30s infinite}.c2{animation:drift 164s ease-in-out -50s infinite}
 @keyframes pan{0%,100%{transform:translateX(calc(var(--far)*-1))}50%{transform:translateX(var(--far))}}
 @keyframes drift{0%,100%{transform:translateX(-70px)}50%{transform:translateX(90px)}}
 @keyframes sway{0%,100%{transform:none;opacity:.75}50%{transform:translateX(38px) skewX(-7deg);opacity:1}}

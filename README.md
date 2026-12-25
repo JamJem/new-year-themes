@@ -37,7 +37,7 @@ The backgrounds are drawn in the desktop app (Code tab). A terminal window can't
 - `/new-year off` turns it off
 - `/new-year ru`, `/new-year en` change the language
 
-Your choice is remembered for every chat.
+Your choice is remembered for every chat. After five quiet minutes the picture stands still to save power, and moves again when Claude starts working.
 
 ## Look
 

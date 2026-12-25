@@ -8,6 +8,7 @@ from pathlib import Path
 
 import events
 import landscape as land
+from grid import on_grid
 from palettes import DAY, PINK
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,7 +20,7 @@ def recolor(text, palette):
 
 def clocked(css):
     """Все движения отсчитываются от --t, поэтому после смены состояния картинка продолжается, а не прыгает в начало."""
-    css = re.sub(r'animation:(\w+) ([\d.]+s) ([\w-]+)(?: (-?[\d.]+s))? infinite',
+    css = re.sub(r'animation:(\w+) ([\d.]+s) ([\w-]+(?:\(\d+\))?)(?: (-?[\d.]+s))? infinite',
                  lambda m: f'animation:{m[1]} {m[2]} {m[3]} ' + (f'calc(var(--t) + {m[4]})' if m[4] else 'var(--t)') + ' infinite', css)
     return re.sub(r'animation-delay:(-?[\d.]+s)', r'animation-delay:calc(var(--t) + \1)', css)
 
@@ -48,7 +49,7 @@ def scene(name):
     body = (deep(0, sky + e['sky']) + deep(1, w['far']) + '@year@' + deep(2, w['clouds'] + e['clouds'] + land.fog(560, 150, .5) + w['mid'] + land.fog(630, 120, .6))
             + deep(3, w['wood0'] + land.fog(690, 80, .55)) + w['snow0'] + deep(4, w['wood1'] + w['lake'] + e['lake'])
             + w['back'] + w['tree'] + w['snow1'] + w['front'] + land.lights() + e['front'] + w['snow2'])
-    css = 'svg{--t:@t@s;--r:@r@s;--n:@n@}' + clocked(style + events.COMMON + events.CSS[name]) + f'.year,.left{{fill:{tint}}}'
+    css = 'svg{--t:@t@s;--r:@r@s;--n:@n@}' + clocked(on_grid(style + events.COMMON + events.CSS[name])) + f'.year,.left{{fill:{tint}}}.m-rest *{{animation-play-state:paused!important}}'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {land.W} {land.H}" width="100%" height="100%" preserveAspectRatio="xMaxYMax slice">'
             f'<style>{css}</style><defs>{defs}{events.DEFS[name]}</defs><rect width="{land.W}" height="{land.H}" fill="url(#sky-night)"/><g class="m-@mood@">{body}</g></svg>').replace('\n', '')
 

@@ -1,7 +1,7 @@
 import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 
-import { begin, countdown, LOOP_MS, paint, settle, yearArt } from './scene'
+import { begin, countdown, follow, LOOP_MS, paint, QUIET_MS, rest, sceneTime, settle, yearArt } from './scene'
 import { THEMES } from './themes'
 
 const PLUGIN = 'new-year-themes'
@@ -126,6 +126,55 @@ test('на карточке есть картинки, выбор ставит �
     expect(seen.scene).toBe('new-year-pink')
     expect(await ui.find({ type: 'Button' })).toBeUndefined()
     await ui.unmount()
+  }
+})
+
+test('через пять минут тишины картинка замирает, а потом продолжает с того же места', async ($, on) => {
+  const clock = mock.clock(on)
+  app(on)
+  await $.session.start(START)
+  const source = async () => {
+    const ui = await $.ui.mount({ ...backdrop('new-year-night'), surface: 'desktop' })
+    const svg = await ui.find({ type: 'Svg' })
+    await ui.unmount()
+    return String(svg?.props.source)
+  }
+  const time = (svg: string) => Number(/--t:-([\d.]+)s/.exec(svg)?.[1])
+  await clock.advance(QUIET_MS - 90_000)
+  expect((await source()).includes('class="m-idle"')).toBe(true)
+  await clock.advance(3 * 60_000)
+  const asleep = await source()
+  expect(asleep.includes('class="m-idle m-rest"')).toBe(true)
+  await clock.advance(60 * 60_000)
+  expect(time(await source())).toBe(time(asleep))
+  await $.session.state({ status: 'busy' })
+  const awake = await source()
+  expect(awake.includes('class="m-busy"')).toBe(true)
+  expect(time(awake) - time(asleep) < 1).toBe(true)
+})
+
+test('картинка не замирает, пока Claude работает или событие не доиграло', () => {
+  const busy = follow({ mood: 'idle', since: 0, laps: 0, quietAt: 0 }, 'busy', 1000)
+  expect(rest(busy, 1000 + QUIET_MS * 3)).toBe(busy)
+  const at = 1000 + QUIET_MS * 3
+  const quiet = follow(busy, 'idle', at)
+  expect(rest(quiet, at + QUIET_MS - 1)).toBe(quiet)
+  const resting = rest(quiet, at + QUIET_MS)
+  expect(resting.restAt).toBe(at + QUIET_MS)
+  expect(rest({ ...quiet, laps: 1000 }, at + QUIET_MS).restAt).toBeUndefined()
+  // Проснулась: поезд стартует сейчас по времени картинки, хотя она простояла час.
+  const later = follow(resting, 'busy', at + QUIET_MS + 3_600_000)
+  expect(later.lost).toBe(3_600_000)
+  expect(later.since).toBe(sceneTime(later, at + QUIET_MS + 3_600_000))
+})
+
+test('все движения идут шагами: плавных, от которых греется компьютер, не осталось', () => {
+  for (const theme of Object.values(THEMES)) {
+    const smooth = [...theme.scene.matchAll(/animation:([\w-]+) [\d.]+s (?:linear|ease[\w-]*)/g)].map(found => String(found[1]))
+    for (const name of smooth) {
+      const frames = new RegExp(`@keyframes ${name}\\{((?:[^{}]*\\{[^{}]*\\})*)\\}`).exec(theme.scene)?.[1] ?? ''
+      expect(`${name} ${(frames.match(/steps\(/g) ?? []).length}`).toBe(`${name} ${(frames.match(/\{/g) ?? []).length - 1}`)
+    }
   }
 })
 

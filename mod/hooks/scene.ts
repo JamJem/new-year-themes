@@ -1,22 +1,54 @@
-import type { Lang, Stage } from '../types'
+import type { Lang, Mood, Stage } from '../types'
 import { WORDS } from './words'
 
 /** Один круг события: проезд поезда, полёт шаров, подъём фонариков. Такое же число в tools/events.py. */
 export const LOOP_MS = 40_000
+/** Столько тишины — и картинка замирает, чтобы не греть компьютер. */
+export const QUIET_MS = 5 * 60_000
+/** Кадров в секунду у движений. Такое же число в tools/grid.py. */
+const FPS = 12
 const DAY_MS = 86_400_000
 
 /** Claude начал работать: событие начинается или продолжается, если ещё не доиграло. */
 export function begin(stage: Stage, now: number): Stage {
   const isPlaying = stage.since > 0 && (stage.laps === 0 || now < stage.since + stage.laps * LOOP_MS)
 
-  return { mood: 'busy', since: isPlaying ? stage.since : now, laps: 0 }
+  return { ...stage, mood: 'busy', since: isPlaying ? stage.since : now, laps: 0 }
 }
 
 /** Claude остановился: событие доигрывает текущий круг и больше не повторяется. */
 export function settle(stage: Stage, mood: 'idle' | 'waiting', now: number): Stage {
   const isEndless = stage.since > 0 && stage.laps === 0
 
-  return { mood, since: stage.since, laps: isEndless ? Math.floor((now - stage.since) / LOOP_MS) + 1 : stage.laps }
+  return { ...stage, mood, since: stage.since, laps: isEndless ? Math.floor((now - stage.since) / LOOP_MS) + 1 : stage.laps }
+}
+
+/** Время картинки: без простоев. */
+export function sceneTime(stage: Stage, now: number): number {
+  return (stage.restAt ?? now) - (stage.lost ?? 0)
+}
+
+/** Замирает, если давно тихо и событие доиграло. */
+export function rest(stage: Stage, now: number): Stage {
+  const isPlaying = stage.since > 0 && (stage.laps === 0 || sceneTime(stage, now) < stage.since + stage.laps * LOOP_MS)
+
+  if (stage.mood === 'busy' || stage.restAt !== undefined || isPlaying || now - (stage.quietAt ?? now) < QUIET_MS) {
+    return stage
+  }
+
+  return { ...stage, restAt: now }
+}
+
+/** Новое состояние чата: замершая картинка оживает с того же места. */
+export function follow(stage: Stage, status: Mood, now: number): Stage {
+  if (stage.mood === status) {
+    return stage
+  }
+
+  const { restAt, lost = 0, ...was } = stage
+  const awake = { ...was, quietAt: now, lost: restAt === undefined ? lost : lost + now - restAt }
+
+  return status === 'busy' ? begin(awake, sceneTime(awake, now)) : settle(awake, status, sceneTime(awake, now))
 }
 
 /** В январе и феврале — поздравление с наступившим годом, дальше — сколько дней до следующего. */
@@ -66,12 +98,14 @@ export function yearArt(year: number, caption: string): string {
 /** Картинка для этого мгновения: движение продолжается с того места, где было. */
 export function paint(source: string, stage: Stage, origin: number, now: number, lang: Lang): string {
   const { year, caption } = countdown(new Date(now), lang)
-  const seconds = (from: number) => `-${(Math.max(0, now - from) / 1000).toFixed(2)}`
+  const at = sceneTime(stage, now)
+  // Ровно на кадре: тогда все движения меняются разом, и перерисовок меньше.
+  const seconds = (from: number) => `-${(Math.round((Math.max(0, at - from) * FPS) / 1000) / FPS).toFixed(4)}`
   const values: Record<string, string> = {
     t: seconds(origin),
     r: stage.since === 0 ? '0' : seconds(stage.since),
     n: stage.since === 0 ? '0' : stage.laps === 0 ? 'infinite' : String(stage.laps),
-    mood: stage.mood,
+    mood: stage.restAt === undefined ? stage.mood : `${stage.mood} m-rest`,
     year: yearArt(year, caption),
   }
 
