@@ -14,18 +14,18 @@ Three living New Year backgrounds for the Claude desktop app. Mountains, trees a
 
 ## Install
 
-**Claude desktop app:** in a Code chat click **+** next to the message box → **Plugins** → **Add marketplace**, enter `fluxo159/new-year-themes`, then **Add plugin**.
+**Claude desktop app:** in a Code chat click **+** next to the message box → **Plugins** → **Add marketplace**, enter `JamJem/new-year-themes`, then **Add plugin**.
 
 **Terminal:**
 
 ```bash
-claude plugin install new-year-themes --marketplace fluxo159/new-year-themes
+claude plugin install new-year-themes --marketplace JamJem/new-year-themes
 ```
 
 **Inside Claude Code in a terminal:**
 
 ```
-/plugin install new-year-themes --marketplace fluxo159/new-year-themes
+/plugin install new-year-themes --marketplace JamJem/new-year-themes
 ```
 
 The backgrounds are drawn in the desktop app (Code tab). A terminal window can't show them.

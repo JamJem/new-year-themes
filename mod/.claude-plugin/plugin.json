@@ -2,7 +2,7 @@
   "name": "new-year-themes",
   "version": "1.1.0",
   "description": "Three animated New Year themes drawn with text characters: a night train, ornament balloons and paper lanterns. Pick one with /new-year. Новогодние темы из символов: поезд, шары-игрушки и бумажные фонарики",
-  "author": { "name": "fluxo159" },
+  "author": { "name": "JamJem" },
   "license": "MIT",
   "types": "./types/index.d.ts"
 }

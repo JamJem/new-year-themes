@@ -14,18 +14,18 @@
 
 ## Как поставить
 
-**В приложении Claude:** в чате на вкладке Code нажми **+** рядом с полем ввода → **Plugins** → **Add marketplace**, впиши `fluxo159/new-year-themes`, затем **Add plugin**.
+**В приложении Claude:** в чате на вкладке Code нажми **+** рядом с полем ввода → **Plugins** → **Add marketplace**, впиши `JamJem/new-year-themes`, затем **Add plugin**.
 
 **Через терминал:**
 
 ```bash
-claude plugin install new-year-themes --marketplace fluxo159/new-year-themes
+claude plugin install new-year-themes --marketplace JamJem/new-year-themes
 ```
 
 **В самом Claude Code, открытом в терминале:**
 
 ```
-/plugin install new-year-themes --marketplace fluxo159/new-year-themes
+/plugin install new-year-themes --marketplace JamJem/new-year-themes
 ```
 
 Фон рисуется в приложении на компьютере (вкладка Code). В окне терминала его не будет.
